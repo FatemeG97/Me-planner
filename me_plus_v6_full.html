@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>My program | Tizhooshan Full Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f6f4ff;
+    --surface: #ffffff;
+    --text: #1e1b2e;
+    --muted: #6b6782;
+    --primary: #7c3aed;
+    --primary-soft: #ede9fe;
+    --border: #ebe7f7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif;
+    min-height: 100vh;
+  }
+  .fa-text { font-family: 'Vazirmatn', sans-serif; direction: rtl; unicode-bidi: isolate; }
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 0 0 100px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #ede4ff 0%, #f7f4ff 270px, #ffffff 100%);
+    position: relative;
+    box-shadow: 0 0 40px rgba(76,29,149,0.06);
+  }
+  .hero { padding: 18px 18px 12px; }
+  .top-controls {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .chip-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pill-btn {
+    border: 1px solid rgba(124,58,237,0.18);
+    background: rgba(255,255,255,0.86);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif;
+    font-size: 0.72rem; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .pill-btn:active { transform: scale(0.95); }
+  .pill-btn.on { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .hero h1 { font-family: 'Fredoka', sans-serif; font-size: 1.85rem; margin: 0; color: #18122b; }
+  .profile { font-size: 0.8rem; font-weight: 600; color: #5b5375; display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+  .avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    color: #fff; font-size: 0.68rem; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .quote-card {
+    margin: 10px 16px 0;
+    background: linear-gradient(135deg, #ffffff 0%, #f5f0ff 100%);
+    border: 1px solid #e6ddff; border-radius: 18px;
+    padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.06);
+  }
+  .quote-icon {
+    width: 34px; height: 34px; border-radius: 12px;
+    background: #ede9fe; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .quote-en { font-family: 'Fredoka', sans-serif; font-size: 0.86rem; font-weight: 600; color: #2e1f5e; line-height: 1.35; }
+  .quote-fa { font-family: 'Vazirmatn', sans-serif; font-size: 0.76rem; color: #6b6782; margin-top: 3px; direction: rtl; text-align: right; }
+  .cal-bar {
+    margin: 12px 16px 0; background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border); border-radius: 20px; padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(76,29,149,0.05);
+  }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .cal-month-btn {
+    background: none; border: none; font-family: 'Fredoka', sans-serif;
+    font-size: 0.94rem; font-weight: 600; color: var(--text);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 10px;
+  }
+  .cal-month-btn:hover { background: var(--primary-soft); }
+  .cal-nav { display: flex; gap: 4px; align-items: center; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .date-input-hidden {
+    font-family: inherit; font-size: 0.72rem; padding: 4px 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: #f8f6ff; color: var(--text); font-weight: 600; cursor: pointer;
+  }
+  .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day-chip {
+    border: 1px solid transparent; background: #f5f3fb; border-radius: 14px;
+    padding: 7px 2px; text-align: center; cursor: pointer; transition: all 0.15s;
+  }
+  .day-chip .wd { font-size: 0.65rem; font-weight: 700; color: var(--muted); display: block; }
+  .day-chip .dn { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; font-weight: 600; color: var(--text); display: block; margin-top: 1px; }
+  .day-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: #a78bfa; margin: 3px auto 0; opacity: 0; }
+  .day-chip.has-tasks .dot { opacity: 1; }
+  .day-chip.active { background: linear-gradient(135deg, #7c3aed, #6366f1); color: #fff; box-shadow: 0 6px 14px rgba(124,58,237,0.28); }
+  .day-chip.active .wd, .day-chip.active .dn { color: #fff; }
+  .day-chip.active .dot { background: #fde047; opacity: 1; }
+
+  .mood-card {
+    margin: 12px 16px 0; background: rgba(255,255,255,0.92);
+    border: 1px solid var(--border); border-radius: 18px; padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .mood-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+  .mood-btns { display: flex; gap: 6px; }
+  .mood-btn {
+    width: 34px; height: 34px; border-radius: 12px; border: 2px solid transparent;
+    background: #f5f3fb; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mood-btn.selected { background: #ede9fe; border-color: #7c3aed; transform: scale(1.08); }
+
+  .progress-wrap {
+    margin: 10px 16px 0; display: flex; align-items: center; gap: 10px;
+    font-size: 0.76rem; font-weight: 700; color: var(--muted);
+  }
+  .progress-bar { flex: 1; height: 8px; background: #e9e4f5; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #10b981); border-radius: 999px; transition: width 0.25s ease; }
+
+  .list { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .task-card {
+    border-radius: 20px; padding: 11px 12px; display: flex; align-items: center; gap: 11px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04); transition: transform 0.12s, opacity 0.2s;
+  }
+  .task-card.done { opacity: 0.62; }
+  .task-card.done .task-title { text-decoration: line-through; }
+  .task-card.skipped { opacity: 0.48; filter: grayscale(0.45); }
+  .task-card.skipped .task-title { text-decoration: line-through; }
+  .task-icon {
+    width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,0.68);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;
+  }
+  .task-body { flex: 1; min-width: 0; cursor: pointer; }
+  .task-meta { display: flex; align-items: center; gap: 6px; font-size: 0.71rem; font-weight: 700; color: rgba(30,27,46,0.65); }
+  .skip-badge { background: rgba(255,255,255,0.88); color: #9a3412; font-size: 0.63rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+  .task-title { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; font-weight: 600; color: #1e1b2e; line-height: 1.25; }
+  .task-sub { font-family: 'Vazirmatn', sans-serif; font-size: 0.74rem; color: rgba(30,27,46,0.68); margin-top: 2px; direction: rtl; text-align: right; }
+  .hide-fa .task-sub, .hide-fa .quote-fa { display: none !important; }
+  .task-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .mini-action {
+    width: 28px; height: 28px; border-radius: 10px; border: none;
+    background: rgba(255,255,255,0.68); color: #475569; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mini-action:hover { background: #fff; color: #1e1b2e; }
+  .check-btn {
+    width: 31px; height: 31px; border-radius: 50%; border: 2.2px solid rgba(30,27,46,0.28);
+    background: rgba(255,255,255,0.58); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: transparent;
+  }
+  .check-btn.checked { background: #10b981; border-color: #10b981; color: #fff; }
+  .plus-btn {
+    width: 31px; height: 31px; border-radius: 50%; border: 2px solid #7c3aed;
+    background: #fff; color: #7c3aed; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+  }
+  .empty {
+    text-align: center; padding: 34px 20px; background: #faf8ff;
+    border: 2px dashed #ddd6fe; border-radius: 22px; color: var(--muted);
+  }
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 540px; padding: 10px 16px 14px;
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border); display: flex; gap: 8px; z-index: 40;
+  }
+  .btn-main {
+    flex: 1; border: none; background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.96rem; font-weight: 600;
+    padding: 12px 16px; border-radius: 16px; cursor: pointer; box-shadow: 0 6px 18px rgba(124,58,237,0.28);
+  }
+  .btn-sec {
+    border: 1px solid var(--border); background: #f5f3fb; color: var(--text);
+    font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif; font-size: 0.8rem; font-weight: 700;
+    padding: 0 13px; border-radius: 16px; cursor: pointer;
+  }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(24, 18, 43, 0.45);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100; backdrop-filter: blur(3px);
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 540px; background: #fff; border-radius: 26px 26px 0 0;
+    padding: 18px 18px 24px; max-height: 88vh; overflow-y: auto;
+  }
+  .modal h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 12px; font-size: 1.18rem; display: flex; justify-content: space-between; align-items: center; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif; font-size: 0.9rem;
+    padding: 10px 12px; border-radius: 13px; border: 1.5px solid var(--border); background: #faf9ff; color: var(--text);
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid transparent; cursor: pointer; }
+  .swatch.active { border-color: #1e1b2e; transform: scale(1.1); }
+  .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .icon-opt { height: 42px; border-radius: 13px; border: 2px solid transparent; background: #f5f3fb; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-opt.active { border-color: #7c3aed; background: #ede9fe; }
+  .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+  .mg-head { text-align: center; font-size: 0.68rem; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+  .mg-day { height: 38px; border-radius: 12px; border: 1px solid transparent; background: #f7f5fc; font-family: 'Fredoka', sans-serif; font-size: 0.88rem; cursor: pointer; position: relative; }
+  .mg-day.empty { background: transparent; cursor: default; }
+  .mg-day.today { border-color: #7c3aed; }
+  .mg-day.selected { background: #7c3aed; color: #fff; }
+  .mg-day.has::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #10b981; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); }
+  .mg-day.selected.has::after { background: #fde047; }
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: #1e1b2e; color: #fff; font-size: 0.8rem; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .focus-bar {
+    margin: 8px 16px 0; background: #ffffff; border: 1px solid var(--border);
+    border-radius: 16px; padding: 8px 12px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; box-shadow: 0 3px 10px rgba(76,29,149,0.04);
+  }
+  .focus-time { font-family: 'Fredoka', sans-serif; font-size: 0.92rem; font-weight: 700; color: #5b21b6; }
+  .focus-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .focus-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .focus-btn { border: none; background: #ede9fe; color: #5b21b6; font-size: 0.7rem; font-weight: 800; padding: 5px 9px; border-radius: 10px; cursor: pointer; }
+  .focus-btn.go { background: #7c3aed; color: #fff; }
+  .now-badge { background: #7c3aed; color: #fff; font-size: 0.62rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; letter-spacing: 0.3px; }
+  .task-card.is-now { outline: 2.5px solid #7c3aed; box-shadow: 0 6px 18px rgba(124,58,237,0.18); }
+  .carry-btn { border: 1px solid #ddd6fe; background: #f5f3fb; color: #5b21b6; font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif; font-size: 0.74rem; font-weight: 700; padding: 0 11px; border-radius: 16px; cursor: pointer; }
+
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <header class="hero">
+    <div class="top-controls">
+      <div class="chip-group">
+        <button class="pill-btn on" id="faToggle" onclick="toggleFA()">FA: ON</button>
+        <button class="pill-btn on" id="voiceToggle" onclick="toggleVoice()">Coach: ON</button>
+        <button class="pill-btn on" id="soundToggle" onclick="toggleSound()">Chime: ON</button>
+        <button class="pill-btn on" id="alertToggle" onclick="toggleAlert()">Alert: ON</button>
+      </div>
+      <div class="chip-group">
+        <button class="pill-btn" onclick="openImport()">Import JSON</button>
+        <input type="file" id="jsonFile" accept=".json" style="display:none" onchange="handleImportJSON(event)" />
+        <button class="pill-btn" onclick="exportBackupJSON()">Export JSON</button>
+        <button class="pill-btn" onclick="copyDailyReport()">Report</button>
+      </div>
+    </div>
+    <div class="title-row">
+      <div>
+        <h1>My program</h1>
+        <div class="profile"><span class="avatar">F</span> Fateme Amiri • <span id="persianDateLabel" class="fa-text"></span></div>
+      </div>
+      <button class="pill-btn" onclick="jumpToToday()">Today</button>
+    </div>
+  </header>
+
+  <section class="quote-card">
+    <div class="quote-icon" id="quoteSvg"></div>
+    <div style="flex:1;min-width:0">
+      <div class="quote-en" id="quoteEn"></div>
+      <div class="quote-fa" id="quoteFa"></div>
+    </div>
+  </section>
+
+  <section class="cal-bar">
+    <div class="cal-head">
+      <button class="cal-month-btn" onclick="openMonthModal()">
+        <span id="monthLabel">December 2026</span> ▾
+      </button>
+      <div class="cal-nav">
+        <input type="date" id="datePicker" class="date-input-hidden" onchange="selectDateStr(this.value)" />
+        <button class="icon-btn" onclick="shiftWeek(-7)">‹</button>
+        <button class="icon-btn" onclick="shiftWeek(7)">›</button>
+      </div>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+  </section>
+
+  <div class="mood-card">
+    <span class="mood-label">Morning Mood</span>
+    <div class="mood-btns" id="moodBtns"></div>
+  </div>
+
+  
+  <div class="focus-bar">
+    <div style="min-width:0;display:flex;align-items:center;gap:7px">
+      <span class="focus-time" id="focusClock">25:00</span>
+      <span class="focus-label" id="focusTaskName">Focus Timer</span>
+    </div>
+    <div class="focus-actions">
+      <button class="focus-btn go" id="focusGoBtn" onclick="toggleFocusTimer()">Start</button>
+      <button class="focus-btn" onclick="resetFocusTimer()">Reset</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <span id="progressText">0/0 Done</span>
+  </div>
+
+  <main class="list" id="taskList"></main>
+
+  <div class="bottom-bar">
+    <button class="btn-sec" onclick="openCopyDayModal()">Copy Day</button>
+    <button class="carry-btn" onclick="carryOverUnfinished()">Carry Over</button>
+    <button class="btn-main" onclick="openTaskModal(-1)">+ Add Task</button>
+  </div>
+</div>
+
+<!-- Add/Edit Task Modal -->
+<div class="modal-bg" id="taskModal">
+  <div class="modal">
+    <h2><span id="taskModalTitle">New Task</span><button class="icon-btn" onclick="closeModal('taskModal')">✕</button></h2>
+    <div class="field">
+      <label>Title (auto-picks icon & color)</label>
+      <input id="tTitle" type="text" placeholder="e.g. Non-Verbal IQ, Physics, Quran Review..." oninput="autoPickFromTitle(this.value)" />
+    </div>
+    <div class="field">
+      <label>Persian Subtitle (optional)</label>
+      <input id="tSub" type="text" class="fa-text" placeholder="توضیح کوتاه فارسی..." />
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="tAnytime" style="width:auto;margin-right:6px" onchange="toggleAnytime(this.checked)" /> Anytime (no specific hour)</label>
+    </div>
+    <div class="row-2" id="timePickersRow">
+      <div class="field"><label>Start Time</label><input id="tStart" type="time" value="06:00" /></div>
+      <div class="field"><label>End Time</label><input id="tEnd" type="time" value="06:45" /></div>
+    </div>
+    <div class="field"><label>Test / Unit Goal (optional, 0 = normal checkbox)</label><input id="tGoal" type="number" min="0" value="0" /></div>
+    <div class="field"><label>Card Color</label><div class="swatch-row" id="swatchRow"></div></div>
+    <div class="field"><label>Icon (auto-selected)</label><div class="icon-grid" id="iconGrid"></div></div>
+    <div class="row-2" style="margin-top:14px">
+      <button class="btn-sec" id="deleteBtn" style="padding:12px;background:#fee2e2;color:#b91c1c;border:none;display:none" onclick="deleteEditingTask()">Delete</button>
+      <button class="btn-main" style="grid-column:span 2" id="saveTaskBtn" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Copy Task Modal -->
+<div class="modal-bg" id="copyModal">
+  <div class="modal">
+    <h2><span>Copy Task</span><button class="icon-btn" onclick="closeModal('copyModal')">✕</button></h2>
+    <div class="field"><label>Copy to Date</label><input type="date" id="copyTargetDate" /></div>
+    <div class="row-2">
+      <button class="btn-sec" style="padding:12px" onclick="quickCopyOffset(0)">Same Day</button>
+      <button class="btn-sec" style="padding:12px" onclick="quickCopyOffset(1)">Tomorrow</button>
+    </div>
+    <button class="btn-main" style="width:100%;margin-top:12px" onclick="confirmCopyTask()">Copy Task</button>
+  </div>
+</div>
+
+<!-- Copy Whole Day Modal -->
+<div class="modal-bg" id="copyDayModal">
+  <div class="modal">
+    <h2><span>Copy Entire Day</span><button class="icon-btn" onclick="closeModal('copyDayModal')">✕</button></h2>
+    <div class="field"><label>Target Date (Dey, Bahman, Esfand, Farvardin, Ordibehesht...)</label><input type="date" id="copyDayTarget" /></div>
+    <button class="btn-main" style="width:100%;margin-top:8px" onclick="confirmCopyDay()">Copy All Tasks to Date</button>
+  </div>
+</div>
+
+<!-- Full Month Modal -->
+<div class="modal-bg" id="monthModal">
+  <div class="modal">
+    <h2>
+      <span id="monthModalTitle">Calendar</span>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" onclick="shiftModalMonth(-1)">‹</button>
+        <button class="icon-btn" onclick="shiftModalMonth(1)">›</button>
+        <button class="icon-btn" onclick="closeModal('monthModal')">✕</button>
+      </div>
+    </h2>
+    <div class="month-grid" id="monthGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = "meplus_v6_dey_full_calendar";
+
+const ICONS = {
+  spark: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" fill="#8b5cf6"/><circle cx="19" cy="5" r="1.6" fill="#f59e0b"/></svg>`,
+  brain: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M9.5 4.5A3.5 3.5 0 0 0 6 8v.5A3 3 0 0 0 4 11.3c0 1.1.6 2.1 1.5 2.6A3.5 3.5 0 0 0 9 18.5h1.5V4.5H9.5z" fill="#a855f7"/><path d="M14.5 4.5H13v14h1.5a3.5 3.5 0 0 0 3.5-4.6c.9-.5 1.5-1.5 1.5-2.6a3 3 0 0 0-2-2.8V8a3.5 3.5 0 0 0-3-3.5z" fill="#c084fc"/></svg>`,
+  math: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#10b981"/><path d="M7 9h4M9 7v4M13 10h4M13 14l4 4M17 14l-4 4M7 16h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+  physics: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><ellipse cx="12" cy="12" rx="9" ry="4" stroke="#0284c7" stroke-width="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)" stroke="#38bdf8" stroke-width="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-60 12 12)" stroke="#0ea5e9" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="#0284c7"/></svg>`,
+  chem: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9l2 3.5a.8.8 0 0 1-.7 1.2H6.2a.8.8 0 0 1-.7-1.2L7.5 15z" fill="#fbbf24"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5z" fill="#6366f1"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5z" fill="#818cf8"/></svg>`,
+  journal: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><rect x="5" y="3" width="14" height="18" rx="3" fill="#f472b6"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+  bed: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M3 12a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6H3v-6z" fill="#8b5cf6"/><rect x="5" y="6" width="6" height="4" rx="2" fill="#ddd6fe"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="12" cy="12" r="5" fill="#fbbf24"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  food: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 12h16a8 8 0 0 1-16 0z" fill="#fb7185"/><path d="M6 12c1-4 4-6 6-6s5 2 6 6" fill="#fda4af"/></svg>`,
+  workout: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><rect x="3" y="8" width="3" height="8" rx="1.5" fill="#22c55e"/><rect x="18" y="8" width="3" height="8" rx="1.5" fill="#22c55e"/><rect x="6" y="10.5" width="12" height="3" rx="1.5" fill="#16a34a"/></svg>`,
+  podcast: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 13a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-1v-6h3" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="2.2" fill="#c084fc"/></svg>`,
+  school: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M12 3l10 5-10 5L2 8l10-5z" fill="#ec4899"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5" stroke="#db2777" stroke-width="2" stroke-linecap="round"/></svg>`,
+  nap: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M15 3a9 9 0 1 0 6 15.7A7 7 0 0 1 15 3z" fill="#6366f1"/></svg>`
+};
+
+const MOODS = [
+  { id: "happy", svg: `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#fde047"/><circle cx="9" cy="10" r="1.4" fill="#422006"/><circle cx="15" cy="10" r="1.4" fill="#422006"/><path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2" stroke="#422006" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+  { id: "calm", svg: `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#a7f3d0"/><path d="M8 11c.6-.7 1.4-.7 2 0M14 11c.6-.7 1.4-.7 2 0M9 15h6" stroke="#065f46" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+  { id: "tired", svg: `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#c7d2fe"/><path d="M8 10h2.5M13.5 10H16M9 16c.8-.8 1.8-1.2 3-1.2s2.2.4 3 1.2" stroke="#312e81" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+  { id: "stressed", svg: `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#fecaca"/><circle cx="9" cy="10" r="1.3" fill="#7f1d1d"/><circle cx="15" cy="10" r="1.3" fill="#7f1d1d"/><path d="M8.5 16l1.5-1.2 2 1.2 2-1.2 1.5 1.2" stroke="#7f1d1d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>` },
+  { id: "fired", svg: `<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#fed7aa"/><path d="M8 10l2 1M16 10l-2 1M8.5 14.5c1 2 2.2 2.6 3.5 2.6s2.5-.6 3.5-2.6" stroke="#9a3412" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` }
+];
+
+const COLORS = ["#f3e8ff","#e0f2fe","#d1fae5","#fef3c7","#fce7f3","#ede9fe","#ffedd5","#e2e8f0"];
+
+const QUOTES = [
+  ["Small steady steps beat giant rushed leaps.", "قدم‌های کوچک و پیوسته، خیلی جلوتر از دویدن‌های عجولانه می‌برند."],
+  ["Discipline is just choosing your future self over your phone.", "نظم یعنی انتخاب نسخه آینده خودت به‌جای اسکرول کردن."],
+  ["One IQ test analyzed well is worth ten rushed ones.", "یک تست هوش که درست تحلیل شود، به اندازه ده تست عجولانه می‌ارزد."],
+  ["Sleep is not laziness; it is where your brain saves progress.", "خوابیدن تنبلی نیست؛ جایی است که مغزت یادگیری را ذخیره می‌کند."],
+  ["Start with 10 minutes. Momentum always follows action.", "فقط با ۱۰ دقیقه شروع کن؛ انگیزه همیشه بعد از حرکت می‌آید."],
+  ["Mistakes in your error log are points saved for exam day.", "غلط‌های داخل دفتر خودآموز، نمره‌های ذخیره‌شده برای روز آزمون هستند."],
+  ["You don't need to feel ready to finish today's block.", "برای تمام کردن پارت امروز لازم نیست حتماً حسش باشد."],
+  ["Protect your mornings and your whole day wins.", "صبح‌هایت را حفظ کن تا کل روزت را ببری."],
+  ["Focus on this question, not the entire exam.", "روی همین یک سوال تمرکز کن، نه کل آزمون."],
+  ["Consistency builds confidence faster than worry.", "استمرار خیلی سریع‌تر از نگرانی اعتمادبه‌نفس می‌سازد."],
+  ["Rest after finishing, not before starting.", "استراحت بعد از تمام کردن است، نه قبل از شروع."],
+  ["Every checked circle rewires your brain for success.", "هر دایره‌ای که تیک می‌زنی، مغزت را برای موفقیت عادت می‌دهد."],
+  ["Fear fades the moment your pen touches paper.", "ترس دقیقاً لحظه‌ای محو می‌شود که خودکارت به کاغذ بخورد."],
+  ["Your speed grows naturally once accuracy is locked in.", "وقتی دقتت تثبیت شود، سرعتت خودبه‌خود بالا می‌رود."],
+  ["Calm minds solve hard geometry faster.", "ذهن آرام، هندسه و هوش سخت را سریع‌تر حل می‌کند."],
+  ["Show up even on tired days; that is Tizhooshan grit.", "حتی در روزهای خسته هم حاضر باش؛ این یعنی روحیه تیزهوشان."]
+];
+
+function addDays(dateStr, delta) {
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m-1, d + delta);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+function getPersianDateStr(dateStr) {
+  try {
+    const [y,m,d] = dateStr.split('-').map(Number);
+    return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(new Date(y, m-1, d));
+  } catch(e) { return dateStr; }
+}
+function daySeed(dateStr) {
+  let s = 0;
+  for (let i=0;i<dateStr.length;i++) s = (s*31 + dateStr.charCodeAt(i)) % 9973;
+  return s;
+}
+
+function mk(title, sub, start, end, color, icon, goal=0, anytime=false) {
+  return { id: Math.random().toString(36).slice(2,9), title, sub, start, end, anytime, color, icon, goal, progress:0, done:false, skipped:false };
+}
+
+function buildDeyDays() {
+  // Dey 1405 corresponds roughly to Dec 22, 2026 -> Jan 20, 2027
+  // Let's seed 2026-12-26 (Sat 5 Dey) through 2027-01-19 (Tue 30 Dey) with full routines,
+  // exams, breaks, power nap, podcast, workout, meals, journal, and Sat/Wed 16:00-17:30 English + 18:00-22:00 Tizhooshan!
+  const EXAMS_BY_DATE = {
+    "2026-12-28": "امتحان علوم (۸–۱۰)",
+    "2026-12-29": "امتحان قرآن (۸–۱۰)",
+    "2026-12-30": "امتحان عربی (۸–۱۰)",
+    "2027-01-02": "امتحان ریاضی (۸–۱۰)",
+    "2027-01-03": "امتحان املا (۸–۱۰)",
+    "2027-01-04": "امتحان فارسی (۸–۱۰)",
+    "2027-01-05": "امتحان نگارش (۸–۱۰)",
+    "2027-01-09": "امتحان مطالعات اجتماعی (۸–۱۰)",
+    "2027-01-10": "امتحان زبان انگلیسی (۸–۱۰)",
+    "2027-01-11": "امتحان پیام‌های آسمانی / دینی (۸–۱۰)",
+    "2027-01-12": "امتحان آمادگی دفاعی و تفکر (۸–۱۰)"
+  };
+
+  const IQ_TOPICS = [
+    ["Non-Verbal IQ & Analysis", "هوش تصویری و تحلیل الگو", "brain", "#f3e8ff"],
+    ["Spatial IQ & Cubes", "هوش فضایی و مکعب‌ها + تحلیل", "brain", "#ede9fe"],
+    ["Verbal & Logic IQ", "هوش کلامی و منطقی + تحلیل", "brain", "#f3e8ff"],
+    ["Numeric IQ & Series", "هوش عددی و دنباله‌ها + تحلیل", "math", "#d1fae5"],
+    ["Error Log IQ Review", "مرور غلط‌های هوش + زمان‌دار", "brain", "#fce7f3"]
+  ];
+  const ACAD_TOPICS = [
+    ["Tizhooshan Physics", "فیزیک تیزهوشان + تست", "physics", "#e0f2fe"],
+    ["Tizhooshan Math", "ریاضی تیزهوشان + تست", "math", "#d1fae5"],
+    ["Chemistry & Timed Tests", "شیمی + تست زمان‌دار", "chem", "#fef3c7"]
+  ];
+
+  const days = {};
+  let cur = "2026-12-26";
+  for (let i = 0; i < 25; i++) {
+    const dt = new Date(cur + "T12:00:00");
+    const wd = dt.getDay(); // 6=Sat, 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri
+    const isSatOrWed = (wd === 6 || wd === 3);
+    const examName = EXAMS_BY_DATE[cur] || "";
+    const iq = IQ_TOPICS[i % IQ_TOPICS.length];
+    const ac1 = ACAD_TOPICS[i % ACAD_TOPICS.length];
+    const ac2 = ACAD_TOPICS[(i + 1) % ACAD_TOPICS.length];
+
+    const list = [
+      mk("Wake up & Hydrate", "بیدار شدن و آب", "05:30", "05:40", "#ede9fe", "bed"),
+      mk("Breakfast", "صبحانه مقوی", "05:40", "06:00", "#fce7f3", "food"),
+      mk("Morning Journal", "ژورنال‌نویسی ۱۰ دقیقه‌ای صبح", "06:00", "06:10", "#fce7f3", "journal")
+    ];
+
+    if (examName) {
+      list.push(mk("Exam Final Review", `مرور نهایی ${examName}`, "06:15", "07:45", "#fef3c7", "book"));
+      list.push(mk("School Exam", examName, "08:00", "10:00", "#fee2e2", "school"));
+      list.push(mk("Break & Snack", "استراحت و میان‌وعده بعد امتحان", "10:00", "11:00", "#e2e8f0", "sun"));
+    } else {
+      list.push(mk(iq[0], iq[1], "06:15", "07:00", iq[3], iq[2], 25));
+      list.push(mk("Short Break", "استراحت کوتاه ۱۰ دقیقه‌ای", "07:00", "07:10", "#e2e8f0", "sun"));
+      list.push(mk(ac1[0], ac1[1], "07:10", "07:55", ac1[3], ac1[2], 15));
+      list.push(mk(ac2[0], ac2[1], "08:05", "08:50", ac2[3], ac2[2], 15));
+      list.push(mk("Dey Exam Prep", "مطالعه امتحانات دی (طبق دفترچه)", "09:15", "11:00", "#e0f2fe", "book"));
+    }
+
+    list.push(mk("Lunch", "ناهار", "12:15", "13:00", "#fce7f3", "food"));
+    list.push(mk("Power Nap", "چرت کوتاه ۲۰–۳۰ دقیقه‌ای", "13:00", "13:30", "#e0f2fe", "nap"));
+    list.push(mk("Workout & Stretch", "ورزش و کشش کوتاه", "13:45", "14:15", "#d1fae5", "workout"));
+
+    if (isSatOrWed) {
+      list.push(mk("Quick IQ Block", "پارت سبک هوش قبل کلاس", "14:30", "15:15", "#f3e8ff", "brain", 15));
+      list.push(mk("English Class", "کلاس زبان (ثابت شنبه و چهارشنبه)", "16:00", "17:30", "#fef3c7", "school"));
+      list.push(mk("Tizhooshan Class", "کلاس تیزهوشان (ثابت شنبه و چهارشنبه)", "18:00", "22:00", "#ede9fe", "school"));
+      list.push(mk("Dinner & Wind Down", "شام سبک و آرامش", "22:05", "22:35", "#fce7f3", "food"));
+      list.push(mk("Calm Podcast & Sleep", "پادکست آرام و خواب", "22:35", "23:00", "#ede9fe", "podcast"));
+    } else {
+      list.push(mk("Dey Study Block", "ادامه برنامه دی (علوم/ریاضی/عمومی)", "14:30", "16:00", "#e0f2fe", "book"));
+      list.push(mk("IQ Timed Drill", "تست زمان‌دار هوش + تحلیل", "16:15", "17:00", "#f3e8ff", "brain", 20));
+      list.push(mk("Catch-up Timebox", "تایم‌باکس جبرانی (۱ ساعت)", "17:15", "18:15", "#d1fae5", "spark"));
+      list.push(mk("Dinner", "شام", "19:30", "20:15", "#fce7f3", "food"));
+      list.push(mk("Calm Podcast & Sleep", "پادکست آرام و خواب ۷ ساعته", "21:45", "22:30", "#ede9fe", "podcast"));
+    }
+
+    days[cur] = list;
+    cur = addDays(cur, 1);
+  }
+  return days;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && p.days) return p; }
+  } catch(e){}
+  return {
+    selectedDate: "2026-12-29",
+    modalMonth: "2026-12",
+    faOn: true, voiceOn: true, soundOn: true,
+    moods: {},
+    days: buildDeyDays()
+  };
+}
+let state = loadState();
+function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
+
+let editIndex = -1, copyIndex = -1, selColor = COLORS[0], selIcon = "brain";
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+function playChime() {
+  if (!state.soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(587.33, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.36);
+  } catch(e){}
+}
+const PRAISES = ["Nice job!", "Awesome work!", "Crush it!", "Solid step!", "Keep going!", "You got this!"];
+function speakCoach() {
+  if (!state.voiceOn || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(PRAISES[Math.floor(Math.random()*PRAISES.length)]);
+    u.lang = "en-US"; u.pitch = 0.88;
+    const v = window.speechSynthesis.getVoices().find(x => /en/i.test(x.lang) && /(male|david|mark|alex|daniel|guy|google us)/i.test(x.name));
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+function autoPickFromTitle(title) {
+  const t = (title || "").toLowerCase();
+  const rules = [
+    { re: /iq|هوش/, icon: "brain", color: "#f3e8ff" },
+    { re: /math|ریاضی/, icon: "math", color: "#d1fae5" },
+    { re: /phys|فیزیک/, icon: "physics", color: "#e0f2fe" },
+    { re: /chem|شیمی/, icon: "chem", color: "#fef3c7" },
+    { re: /quran|قرآن|arabic|عربی|farsi|فارسی|review|مرور|study|dey/, icon: "book", color: "#e0f2fe" },
+    { re: /journal|ژورنال/, icon: "journal", color: "#fce7f3" },
+    { re: /sleep|wake|خواب|بیدار/, icon: "bed", color: "#ede9fe" },
+    { re: /nap|چرت|break|استراحت/, icon: "nap", color: "#e2e8f0" },
+    { re: /breakfast|lunch|dinner|ناهار|شام|صبحانه/, icon: "food", color: "#fce7f3" },
+    { re: /workout|ورزش/, icon: "workout", color: "#d1fae5" },
+    { re: /podcast|پادکست/, icon: "podcast", color: "#ede9fe" },
+    { re: /exam|class|school|امتحان|کلاس/, icon: "school", color: "#ffedd5" }
+  ];
+  for (const r of rules) { if (r.re.test(t)) { selIcon = r.icon; selColor = r.color; renderPickers(); return; } }
+}
+function toggleFA(){ state.faOn=!state.faOn; saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); }
+function toggleVoice(){ state.voiceOn=!state.voiceOn; saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); if(state.voiceOn) speakCoach(); }
+function toggleSound(){ state.soundOn=!state.soundOn; saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); if(state.soundOn) playChime(); }
+function jumpToToday(){ selectDateStr("2026-12-29"); }
+function selectDateStr(ds){ if(!ds) return; state.selectedDate=ds; state.modalMonth=ds.slice(0,7); saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); }
+function shiftWeek(d){ selectDateStr(addDays(state.selectedDate, d)); }
+
+function escapeHtml(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render() {
+  document.getElementById("appRoot").classList.toggle("hide-fa", !state.faOn);
+  document.getElementById("faToggle").textContent = state.faOn ? "FA: ON" : "FA: OFF";
+  document.getElementById("faToggle").classList.toggle("on", state.faOn);
+  document.getElementById("voiceToggle").textContent = state.voiceOn ? "Coach: ON" : "Coach: OFF";
+  document.getElementById("voiceToggle").classList.toggle("on", state.voiceOn);
+  document.getElementById("soundToggle").textContent = state.soundOn ? "Chime: ON" : "Chime: OFF";
+  document.getElementById("soundToggle").classList.toggle("on", state.soundOn);
+
+  document.getElementById("persianDateLabel").textContent = getPersianDateStr(state.selectedDate);
+  document.getElementById("datePicker").value = state.selectedDate;
+
+  const [y,m,d] = state.selectedDate.split('-').map(Number);
+  document.getElementById("monthLabel").textContent = new Date(y,m-1,d).toLocaleString('en-US',{month:'long',year:'numeric'});
+
+  const q = QUOTES[daySeed(state.selectedDate) % QUOTES.length];
+  document.getElementById("quoteSvg").innerHTML = ICONS.spark;
+  document.getElementById("quoteEn").textContent = q[0];
+  document.getElementById("quoteFa").textContent = q[1];
+
+  const dt = new Date(y,m-1,d);
+  const satOff = (dt.getDay()+1)%7;
+  const startSat = addDays(state.selectedDate, -satOff);
+  const wds = ["Sat","Sun","Mon","Tue","Wed","Thu","Fri"];
+  document.getElementById("weekStrip").innerHTML = wds.map((w,i)=>{
+    const ds = addDays(startSat, i);
+    const dn = Number(ds.split('-')[2]);
+    const has = state.days[ds] && state.days[ds].length > 0;
+    return `<button class="day-chip ${ds===state.selectedDate?'active':''} ${has?'has-tasks':''}" onclick="selectDateStr('${ds}')">
+      <span class="wd">${w}</span><span class="dn">${dn}</span><span class="dot"></span>
+    </button>`;
+  }).join("");
+
+  const curMood = state.moods[state.selectedDate] || "";
+  document.getElementById("moodBtns").innerHTML = MOODS.map(md=>`<button class="mood-btn ${curMood===md.id?'selected':''}" onclick="setMood('${md.id}')">${md.svg}</button>`).join("");
+
+  const tasks = state.days[state.selectedDate] || [];
+  const doneCount = tasks.filter(t=>t.done).length;
+  const activeCount = tasks.filter(t=>!t.skipped).length;
+  const pct = activeCount ? Math.round((doneCount/activeCount)*100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${doneCount}/${activeCount} Done`;
+
+  const listEl = document.getElementById("taskList");
+  if (!tasks.length) {
+    listEl.innerHTML = `<div class="empty">${ICONS.spark}<h3>No tasks for this day yet</h3><p>Add tasks or copy from another day (works for Bahman, Esfand & every month).</p><button class="btn-main" style="padding:10px 18px;font-size:0.86rem" onclick="openTaskModal(-1)">+ Add Task</button></div>`;
+    return;
+  }
+  const skipSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg>`;
+  const copySvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  listEl.innerHTML = tasks.map((t,i)=>{
+    const timeStr = t.anytime ? "Anytime" : `${t.start||"00:00"}~${t.end||""}`;
+    const goalBadge = t.goal>0 ? `• Goal: ${t.progress||0}/${t.goal}` : "";
+    return `<div class="task-card ${t.done?'done':''} ${t.skipped?'skipped':''}" style="background:${t.color||'#f3e8ff'}">
+      <div class="task-icon" onclick="openTaskModal(${i})">${ICONS[t.icon]||ICONS.spark}</div>
+      <div class="task-body" onclick="openTaskModal(${i})">
+        <div class="task-meta"><span>${timeStr} ${goalBadge}</span>${t.skipped?`<span class="skip-badge">SKIPPED</span>`:``}</div>
+        <div class="task-title">${escapeHtml(t.title)}</div>
+        ${t.sub?`<div class="task-sub">${escapeHtml(t.sub)}</div>`:``}
+      </div>
+      <div class="task-actions">
+        <button class="mini-action" title="Copy Task" onclick="openCopyModal(${i})">${copySvg}</button>
+        <button class="mini-action" title="Skip Task" onclick="toggleSkip(${i})">${skipSvg}</button>
+        ${t.goal>0 && !t.done && !t.skipped
+          ? `<button class="plus-btn" onclick="incGoal(${i})">+</button>`
+          : `<button class="check-btn ${t.done?'checked':''}" onclick="toggleDone(${i})">✓</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function setMood(id){ state.moods[state.selectedDate]=id; saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); playChime(); }
+function toggleDone(i){ const t=state.days[state.selectedDate][i]; t.done=!t.done; if(t.done){t.skipped=false; if(t.goal>0)t.progress=t.goal; playChime(); speakCoach();} saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); }
+function toggleSkip(i){ const t=state.days[state.selectedDate][i]; t.skipped=!t.skipped; if(t.skipped)t.done=false; saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); toast(t.skipped?"Skipped":"Restored"); }
+function incGoal(i){ const t=state.days[state.selectedDate][i]; t.progress=(t.progress||0)+5; if(t.progress>=t.goal){t.progress=t.goal;t.done=true;t.skipped=false;playChime();speakCoach();toast("Goal complete!");}else playChime(); saveState(); renderAlertBtn();
+checkScheduledAlerts();
+render(); }
+
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+function openTaskModal(idx){
+  editIndex=idx;
+  const tasks=state.days[state.selectedDate]||[];
+  const delBtn=document.getElementById("deleteBtn"), saveBtn=document.getElementById("saveTaskBtn");
+  if(idx>=0){
+    const t=tasks[idx];
+    document.getElementById("taskModalTitle").textContent="Edit Task";
+    document.getElementById("tTitle").value=t.title||""; document.getElementById("tSub").value=t.sub||"";
+    document.getElementById("tAnytime").checked=!!t.anytime;
+    document.getElementById("tStart").value=t.start||"06:00"; document.getElementById("tEnd").value=t.end||"06:45";
+    document.getElementById("tGoal").value=t.goal||0; selColor=t.color||COLORS[0]; selIcon=t.icon||"brain";
+    delBtn.style.display="block"; saveBtn.style.gridColumn="span 1";
+  } else {
+    document.getElementById("taskModalTitle").textContent="New Task";
+    document.getElementById("tTitle").value=""; document.getElementById("tSub").value="";
+    document.getElementById("tAnytime").checked=false;
+    document.getElementById("tStart").value="16:00"; document.getElementById("tEnd").value="16:45";
+    document.getElementById("tGoal").value=0; selColor=COLORS[0]; selIcon="brain";
+    delBtn.style.display="none"; saveBtn.style.gridColumn="span 2";
+  }
+  toggleAnytime(document.getElementById("tAnytime").checked); renderPickers();
+  document.getElementById("taskModal").classList.add("open");
+}
+function toggleAnytime(on){ document.getElementById("timePickersRow").style.opacity=on?"0.4":"1"; document.getElementById("timePickersRow").style.pointerEvents=on?"none":"auto"; }
+function renderPickers(){
+  document.getElementById("swatchRow").innerHTML=COLORS.map(c=>`<button type="button" class="swatch ${selColor===c?'active':''}" style="background:${c}" onclick="selColor='${c}';renderPickers()"></button>`).join("");
+  document.getElementById("iconGrid").innerHTML=Object.keys(ICONS).map(k=>`<button type="button" class="icon-opt ${selIcon===k?'active':''}" onclick="selIcon='${k}';renderPickers()">${ICONS[k]}</button>`).join("");
+}
+function saveTask(){
+  const title=document.getElementById("tTitle").value.trim(); if(!title){toast("Enter a title");return;}
+  if(!state.days[state.selectedDate]) state.days[state.selectedDate]=[];
+  const prev = editIndex>=0 ? state.days[state.selectedDate][editIndex] : null;
+  const obj = { id:prev?prev.id:Math.random().toString(36).slice(2,9), title, sub:document.getElementById("tSub").value.trim(), anytime:document.getElementById("tAnytime").checked, start:document.getElementById("tStart").value, end:document.getElementById("tEnd").value, goal:Math.max(0,Number(document.getElementById("tGoal").value)||0), progress:prev?(prev.progress||0):0, color:selColor, icon:selIcon, done:prev?!!prev.done:false, skipped:prev?!!prev.skipped:false };
+  if(editIndex>=0) state.days[state.selectedDate][editIndex]=obj; else state.days[state.selectedDate].push(obj);
+  saveState(); closeModal("taskModal"); renderAlertBtn();
+checkScheduledAlerts();
+render(); toast("Saved!");
+}
+function deleteEditingTask(){ if(editIndex>=0){state.days[state.selectedDate].splice(editIndex,1);saveState();closeModal("taskModal");renderAlertBtn();
+checkScheduledAlerts();
+render();toast("Deleted");} }
+function openCopyModal(i){ copyIndex=i; document.getElementById("copyTargetDate").value=addDays(state.selectedDate,1); document.getElementById("copyModal").classList.add("open"); }
+function quickCopyOffset(o){ document.getElementById("copyTargetDate").value=addDays(state.selectedDate,o); confirmCopyTask(); }
+function confirmCopyTask(){ const target=document.getElementById("copyTargetDate").value; if(!target||copyIndex<0)return; const orig=state.days[state.selectedDate][copyIndex]; if(!state.days[target])state.days[target]=[]; state.days[target].push({...orig,id:Math.random().toString(36).slice(2,9),done:false,skipped:false,progress:0}); saveState(); closeModal("copyModal"); renderAlertBtn();
+checkScheduledAlerts();
+render(); toast("Copied to "+target); }
+function openCopyDayModal(){ document.getElementById("copyDayTarget").value=addDays(state.selectedDate,1); document.getElementById("copyDayModal").classList.add("open"); }
+function confirmCopyDay(){ const target=document.getElementById("copyDayTarget").value; const src=state.days[state.selectedDate]||[]; if(!target||!src.length){toast("No tasks");return;} if(!state.days[target])state.days[target]=[]; src.forEach(t=>state.days[target].push({...t,id:Math.random().toString(36).slice(2,9),done:false,skipped:false,progress:0})); saveState(); closeModal("copyDayModal"); selectDateStr(target); toast("Copied day!"); }
+function openMonthModal(){ state.modalMonth=state.selectedDate.slice(0,7); renderMonthModal(); document.getElementById("monthModal").classList.add("open"); }
+function shiftModalMonth(d){ const [y,m]=state.modalMonth.split('-').map(Number); const dt=new Date(y,m-1+d,1); state.modalMonth=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; renderMonthModal(); }
+function renderMonthModal(){
+  const [y,m]=state.modalMonth.split('-').map(Number);
+  const first=new Date(y,m-1,1), daysInMonth=new Date(y,m,0).getDate();
+  document.getElementById("monthModalTitle").textContent=first.toLocaleString('en-US',{month:'long',year:'numeric'});
+  const startCol=(first.getDay()+1)%7;
+  let html=["Sa","Su","Mo","Tu","We","Th","Fr"].map(h=>`<div class="mg-head">${h}</div>`).join("");
+  for(let i=0;i<startCol;i++) html+=`<div class="mg-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const has=state.days[ds]&&state.days[ds].length>0;
+    html+=`<button class="mg-day ${ds===state.selectedDate?'selected':''} ${has?'has':''}" onclick="selectDateStr('${ds}');closeModal('monthModal')">${d}</button>`;
+  }
+  document.getElementById("monthGrid").innerHTML=html;
+}
+function openImport(){ document.getElementById("jsonFile").click(); }
+function handleImportJSON(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const data=JSON.parse(r.result); if(data&&data.days){state={...state,...data};saveState();renderAlertBtn();
+checkScheduledAlerts();
+render();toast("Imported!");} }catch(err){toast("Invalid JSON");} };
+  r.readAsText(f); e.target.value="";
+}
+function exportBackupJSON(){
+  const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="me_plus_v6_backup.json"; a.click(); URL.revokeObjectURL(a.href);
+  toast("Backup exported!");
+}
+function copyDailyReport(){
+  const tasks=state.days[state.selectedDate]||[];
+  const done=tasks.filter(t=>t.done).length, skip=tasks.filter(t=>t.skipped).length;
+  const txt=`Daily Report (${state.selectedDate})\nDone: ${done}/${tasks.length} | Skipped: ${skip}\n`+tasks.map(t=>`${t.done?'[x]':t.skipped?'[-]':'[ ]'} ${t.title}`).join('\n');
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("Report copied!"));
+}
+renderAlertBtn();
+checkScheduledAlerts();
+render();
+
+function initAlertState() {
+  if (typeof state.alertOn === "undefined") state.alertOn = true;
+  if (!state._notifiedIds) state._notifiedIds = {};
+}
+function toggleAlert() {
+  initAlertState();
+  state.alertOn = !state.alertOn;
+  if (state.alertOn && "Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+  saveState();
+  renderAlertBtn();
+  toast(state.alertOn ? "Alerts ON" : "Alerts OFF");
+}
+function renderAlertBtn() {
+  initAlertState();
+  const el = document.getElementById("alertToggle");
+  if (!el) return;
+  el.textContent = state.alertOn ? "Alert: ON" : "Alert: OFF";
+  el.classList.toggle("on", !!state.alertOn);
+}
+function fireTaskAlert(task, dateStr) {
+  const title = "My program — " + (task.title || "Task");
+  const body = (task.start ? task.start + " • " : "") + (task.sub || "Time for your scheduled task!");
+  toast("🔔 " + (task.title || "Task") + (task.start ? " (" + task.start + ")" : ""));
+  playChime();
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(title, { body }); } catch (e) {}
+  }
+}
+function checkScheduledAlerts() {
+  initAlertState();
+  if (!state.alertOn) return;
+  const now = new Date();
+  const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const tasks = state.days[ds] || [];
+  tasks.forEach(t => {
+    if (t.done || t.skipped || t.anytime || !t.start) return;
+    const key = ds + "_" + (t.id || t.title) + "_" + t.start;
+    if (t.start === hm && !state._notifiedIds[key]) {
+      state._notifiedIds[key] = true;
+      saveState();
+      fireTaskAlert(t, ds);
+    }
+  });
+}
+setInterval(checkScheduledAlerts, 20000);
+
+
+let focusSec = 25 * 60, focusRunning = false, focusInterval = null;
+function formatFocus(s) {
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  const r = String(s%60).padStart(2,'0');
+  return `${m}:${r}`;
+}
+function updateFocusUI() {
+  const el = document.getElementById("focusClock");
+  const btn = document.getElementById("focusGoBtn");
+  const lbl = document.getElementById("focusTaskName");
+  if (el) el.textContent = formatFocus(focusSec);
+  if (btn) btn.textContent = focusRunning ? "Pause" : "Start";
+  if (lbl) {
+    const tasks = state.days[state.selectedDate] || [];
+    const cur = tasks.find(t => !t.done && !t.skipped) || tasks[0];
+    lbl.textContent = cur ? cur.title : "Focus Timer";
+  }
+}
+function toggleFocusTimer() {
+  if (focusRunning) {
+    clearInterval(focusInterval); focusInterval = null; focusRunning = false;
+    updateFocusUI(); return;
+  }
+  focusRunning = true; updateFocusUI();
+  focusInterval = setInterval(() => {
+    if (focusSec > 0) { focusSec--; updateFocusUI(); }
+    else {
+      clearInterval(focusInterval); focusInterval = null; focusRunning = false;
+      focusSec = 25 * 60; updateFocusUI();
+      playChime(); speakCoach();
+      toast("Focus block done! Take a short break.");
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification("My program — Focus Complete", { body: "Great job! Time for a quick break." }); } catch(e){}
+      }
+    }
+  }, 1000);
+}
+function resetFocusTimer() {
+  clearInterval(focusInterval); focusInterval = null; focusRunning = false;
+  focusSec = 25 * 60; updateFocusUI();
+}
+
+function isTaskNow(t, dateStr) {
+  if (t.anytime || !t.start || !t.end || t.done || t.skipped) return false;
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  if (dateStr !== todayStr) return false;
+  const hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  return hm >= t.start && hm <= t.end;
+}
+
+function computeStreak() {
+  let streak = 0;
+  let d = state.selectedDate;
+  for (let i = 0; i < 30; i++) {
+    const list = state.days[d] || [];
+    const done = list.filter(t => t.done).length;
+    if (done >= 3) streak++;
+    else if (i > 0) break;
+    d = addDays(d, -1);
+  }
+  return streak;
+}
+
+function carryOverUnfinished() {
+  const prevDate = addDays(state.selectedDate, -1);
+  const prevTasks = state.days[prevDate] || [];
+  const pending = prevTasks.filter(t => !t.done && !t.skipped);
+  if (!pending.length) { toast("No unfinished tasks from yesterday!"); return; }
+  if (!state.days[state.selectedDate]) state.days[state.selectedDate] = [];
+  const existingTitles = new Set(state.days[state.selectedDate].map(x => x.title));
+  let added = 0;
+  pending.forEach(t => {
+    if (!existingTitles.has(t.title)) {
+      state.days[state.selectedDate].unshift({
+        ...t, id: Math.random().toString(36).slice(2,9),
+        done: false, skipped: false, progress: 0,
+        sub: (t.sub ? t.sub + " • " : "") + "منتقل از دیروز"
+      });
+      added++;
+    }
+  });
+  saveState(); render();
+  toast(added ? `Carried over ${added} task(s)` : "Already in today's list");
+}
+
+// Enhance render() slightly for Now badge & streak pill without clutter
+const _origRender = render;
+render = function() {
+  _origRender();
+  const profileEl = document.querySelector(".profile");
+  if (profileEl) {
+    const st = computeStreak();
+    let badge = document.getElementById("streakPill");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = "streakPill";
+      badge.style.cssText = "background:#ede9fe;color:#5b21b6;padding:1px 7px;border-radius:999px;font-size:0.7rem;font-weight:800;";
+      profileEl.appendChild(badge);
+    }
+    badge.textContent = `Streak: ${st}d`;
+  }
+  const tasks = state.days[state.selectedDate] || [];
+  const cards = document.querySelectorAll("#taskList .task-card");
+  cards.forEach((card, i) => {
+    const t = tasks[i];
+    if (!t) return;
+    const nowActive = isTaskNow(t, state.selectedDate);
+    card.classList.toggle("is-now", nowActive);
+    const meta = card.querySelector(".task-meta");
+    if (meta && nowActive && !meta.querySelector(".now-badge")) {
+      const nb = document.createElement("span");
+      nb.className = "now-badge";
+      nb.textContent = "NOW";
+      meta.appendChild(nb);
+    }
+  });
+  updateFocusUI();
+};
+render();
+
+</script>
+</body>
+</html>
